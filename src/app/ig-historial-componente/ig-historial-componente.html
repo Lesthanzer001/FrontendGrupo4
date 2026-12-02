@@ -1,0 +1,77 @@
+<div class="iPaginaInterna">
+  <app-ig-filtros modo="progreso" />
+
+  <section class="iContenido" aria-labelledby="tituloHist">
+    <header class="iCabecera">
+      <div>
+        <h1 id="tituloHist">Historial de resultados</h1>
+        <p>Todos tus intentos en {{ iIdiomaNombre() }} - {{ iNivelNombre() }}</p>
+      </div>
+      <label class="iBuscar">
+        <app-ig-icono nombre="buscar" [tamano]="18" />
+        <input type="search" placeholder="Buscar evaluaciones..." [value]="iBusqueda()" (input)="iEscribir($event)" aria-label="Buscar en el historial">
+      </label>
+    </header>
+
+    @let r = iResumen();
+    <div class="iResumenHist">
+      <div class="iDatoHist"><strong>{{ r.intentos }}</strong><span>Intentos realizados</span></div>
+      <div class="iDatoHist"><strong>{{ r.aprobados }}</strong><span>Intentos aprobados</span></div>
+      <div class="iDatoHist"><strong>{{ r.promedio }}%</strong><span>Promedio</span></div>
+      <div class="iDatoHist"><strong>{{ r.mejor }}%</strong><span>Mejor puntaje</span></div>
+    </div>
+
+    <div class="iPestanas" role="tablist">
+      @for (p of iPestanas; track p.id) {
+        <button type="button" role="tab" [attr.aria-selected]="iPestana() === p.id" [class.iPestanaSel]="iPestana() === p.id" (click)="iPestana.set(p.id)">{{ p.texto }}</button>
+      }
+    </div>
+
+    @if (iLista().length) {
+      <div class="iTablaCaja">
+        <table class="iTabla">
+          <caption class="iSoloLector">Historial de resultados de evaluaciones</caption>
+          <thead>
+            <tr>
+              <th scope="col">Evaluación</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Aciertos</th>
+              <th scope="col">Puntaje</th>
+              <th scope="col">Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of iLista(); track f.id) {
+              <tr>
+                <td>
+                  <strong>{{ f.evaluacion }}</strong>
+                  @if (f.leccion !== null) { <small>Lección {{ f.leccion }}</small> }
+                </td>
+                <td>{{ f.fecha }}</td>
+                <td>{{ f.aciertos }}</td>
+                <td><span class="iPuntaje">{{ f.puntaje }}%</span></td>
+                <td>
+                  @if (f.aprobada) {
+                    <span class="iChip iChipOk">Aprobada ✓</span>
+                  } @else if (f.completada) {
+                    <span class="iChip iChipNaranja">No aprobada</span>
+                  } @else {
+                    <span class="iChip">Pendiente</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="iVacio">
+        <app-ig-icono nombre="carpeta" [tamano]="32" />
+        <strong>Aún no hay resultados para mostrar</strong>
+        <span>Cuando resuelvas una evaluación de este nivel, tus intentos aparecerán aquí.</span>
+      </div>
+    }
+
+    <p class="iNotaInfo"><app-ig-icono nombre="info" [tamano]="18" /> Puedes repetir una evaluación las veces que quieras; aquí se guarda cada intento.</p>
+  </section>
+</div>

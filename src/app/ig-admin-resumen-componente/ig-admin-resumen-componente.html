@@ -1,0 +1,59 @@
+<section class="iContenido iResumenAdmin" aria-labelledby="tituloResumen">
+  <header class="iCabecera">
+    <div>
+      <h1 id="tituloResumen">Panel de administración</h1>
+      <p>Resumen de la plataforma y del avance de tus estudiantes.</p>
+    </div>
+    <button type="button" class="iBtnPrimario" (click)="iIrAdministracion()">Agregar lecciones y evaluaciones</button>
+  </header>
+
+  @if (iFallo()) {
+    <div class="iAlerta" role="alert"><app-ig-icono nombre="alerta" [tamano]="20" /> No se pudieron cargar todos los datos. Verifica que el backend esté en ejecución.</div>
+  }
+
+  <div class="iKpis">
+    @for (k of iKpis(); track k.etiqueta) {
+      <article class="iKpi">
+        <span [class]="'iKpiIcono iTono-' + k.tono"><app-ig-icono [nombre]="k.icono" [tamano]="26" /></span>
+        <strong>{{ k.valor }}</strong>
+        <span>{{ k.etiqueta }}</span>
+      </article>
+    }
+  </div>
+
+  <h2 class="iSubtitulo">Avance por estudiante</h2>
+  @if (iFilas().length) {
+    <div class="iTablaCaja">
+      <table class="iTabla">
+        <thead>
+          <tr>
+            <th>Estudiante</th>
+            <th>Lecciones completadas</th>
+            <th>Evaluaciones aprobadas</th>
+            <th>Promedio</th>
+            <th><span class="iSoloLector">Reporte</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of iFilas(); track f.id) {
+            <tr>
+              <td><strong>{{ f.nombre }}</strong><small>{{ f.correo }}</small></td>
+              <td>
+                <div class="iBarra" role="progressbar" [attr.aria-valuenow]="f.pct" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Lecciones completadas de ' + f.nombre"><span [style.width.%]="f.pct"></span></div>
+                <small>{{ f.completadas }} de {{ f.totalLecciones }}</small>
+              </td>
+              <td>{{ f.aprobadas }} de {{ f.totalEvaluaciones }}</td>
+              <td>{{ f.promedio === null ? '-' : f.promedio + '%' }}</td>
+              <td><button type="button" class="iBtnBorde iBtnFila" (click)="iVerReporte(f.id)">Ver reporte</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="iVacio">
+      <app-ig-icono nombre="usuario" [tamano]="32" />
+      <strong>{{ iCargando() ? 'Cargando estudiantes…' : 'Aún no hay estudiantes registrados' }}</strong>
+    </div>
+  }
+</section>

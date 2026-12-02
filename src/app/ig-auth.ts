@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
-import { IG_API_URL, IG_ROL_ESTUDIANTE_ID } from './ig-config';
+import { Observable, catchError, map, of, tap } from 'rxjs';
+import { IG_API_URL } from './ig-config';
 import { IgSesion, IgTipoUsuario, IgUsuario } from './ig-modelos';
 
 const CLAVE = 'indilingua_sesion';
@@ -39,17 +39,15 @@ export class IgAuthService {
   iIconoUsuario = computed(() => (this.iTipo() === 'maestro' || this.iTipo() === 'administrador' ? 'maestro' : 'usuario'));
 
   iIniciarSesion(correo: string, password: string, recordar: boolean): Observable<void> {
-    return this.iHttp.post<{ token: string; correo: string; rol: string }>(`${IG_API_URL}/api/auth/login`, { correo, password }).pipe(
-      tap((r) => this.iGuardar({ token: r.token, correo: r.correo, rol: r.rol, nombre: r.correo, usuarioId: null, invitado: false, recordar })),
-      switchMap(() => this.iCargarPerfil()),
+    return this.iHttp.post<{ token: string; correo: string; rol: string; id?: number | null }>(`${IG_API_URL}/api/auth/login`, { correo, password }).pipe(
+      tap((r) => this.iGuardar({ token: r.token, correo: r.correo, rol: r.rol, nombre: r.correo, usuarioId: r.id ?? null, invitado: false, recordar })),
       map(() => undefined)
     );
   }
 
-  // Busca el id y el nombre del usuario (el login solo devuelve correo y rol)
   iCargarPerfil(): Observable<null> {
     const s = this.iSesion();
-    if (!s || s.invitado || s.usuarioId !== null) return of(null);
+    if (!s || s.invitado || s.usuarioId !== null || this.iTipo() !== 'administrador') return of(null);
     return this.iHttp.get<IgUsuario[]>(`${IG_API_URL}/api/usuarios`).pipe(
       tap((lista) => {
         const u = lista.find((x) => x.correo?.toLowerCase() === s.correo.toLowerCase());
@@ -61,9 +59,8 @@ export class IgAuthService {
   }
 
   iRegistrar(d: { nombres: string; apellidos: string; correo: string; password: string }): Observable<unknown> {
-    return this.iHttp.post(`${IG_API_URL}/api/usuarios`, {
-      nombres: d.nombres, apellidos: d.apellidos, correo: d.correo,
-      passwordHash: d.password, rolId: IG_ROL_ESTUDIANTE_ID, estado: 'activo'
+    return this.iHttp.post(`${IG_API_URL}/api/auth/registro`, {
+      nombres: d.nombres, apellidos: d.apellidos, correo: d.correo, password: d.password
     });
   }
 

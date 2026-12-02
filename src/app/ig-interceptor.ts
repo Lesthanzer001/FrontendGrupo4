@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { IgAuthService } from './ig-auth';
 
-// Agrega el token JWT a cada petición y, si el servidor lo rechaza, cierra la sesión.
+// Agrega el token JWT a cada petición y, si el servidor responde 401, cierra la sesión.
 export const igInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(IgAuthService);
   const router = inject(Router);
@@ -13,7 +13,8 @@ export const igInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(conToken).pipe(
     catchError((e: HttpErrorResponse) => {
-      if (conToken !== req && (e.status === 401 || e.status === 403)) {
+      // Solo el 401 (token vencido o inválido) cierra la sesión; un 403 es "sin permiso" y no debe sacar al usuario
+      if (conToken !== req && e.status === 401) {
         auth.iCerrarSesion();
         router.navigate(['/grupo4/login'], { queryParams: { expirada: 1 } });
       }

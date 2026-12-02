@@ -1,0 +1,129 @@
+<div class="iPaginaInterna">
+  <app-ig-filtros modo="progreso" />
+
+  <section class="iContenido" aria-labelledby="tituloRep">
+    <header class="iCabecera">
+      <div>
+        <h1 id="tituloRep">Reportes</h1>
+        <p>Indicadores de {{ iEsAdmin() ? 'aprendizaje de ' + iNombreVisto() : 'tu aprendizaje' }} en {{ iIdiomaNombre() }} - {{ iNivelNombre() }}</p>
+      </div>
+      <button type="button" class="iBtnPrimario" [disabled]="iGenerando() || iDatos.iCargando()" (click)="iDescargarPdf()">
+        {{ iGenerando() ? 'Generando...' : 'Descargar PDF' }}
+      </button>
+    </header>
+
+    @if (iErrorPdf()) {
+      <div class="iAlerta" role="alert"><app-ig-icono nombre="alerta" [tamano]="20" /> {{ iErrorPdf() }}</div>
+    }
+
+    @if (iEsAdmin()) {
+      <div class="iSelectorEst">
+        <label class="iEtiquetaCampo" for="selEst">Estudiante</label>
+        <div class="iCampo">
+          <select id="selEst" (change)="iElegirEstudiante($any($event.target).value)">
+            @for (e of iEstudiantes(); track e.id) {
+              <option [value]="e.id" [selected]="e.id === iEstudianteSel()">{{ e.nombres }} {{ e.apellidos }} · {{ e.correo }}</option>
+            }
+          </select>
+        </div>
+        @if (!iEstudiantes().length) {
+          <p class="iMsgCampo">Aún no hay estudiantes registrados.</p>
+        }
+      </div>
+    }
+
+    @let r = iDatos.iResumen();
+    <div class="iIndicadores">
+      <div class="iIndicador">
+        <span class="iIconoInd iVerdeInd"><app-ig-icono nombre="libro" [tamano]="26" /></span>
+        <strong>{{ r.completadas }} / {{ r.totalLecciones }}</strong>
+        <span>Lecciones completadas</span>
+      </div>
+      <div class="iIndicador">
+        <span class="iIconoInd iNaranjaInd"><app-ig-icono nombre="evaluacion" [tamano]="26" /></span>
+        <strong>{{ r.aprobadas }} / {{ r.totalEvaluaciones }}</strong>
+        <span>Evaluaciones aprobadas</span>
+      </div>
+      <div class="iIndicador">
+        <span class="iIconoInd iAzulInd"><app-ig-icono nombre="grafico" [tamano]="26" /></span>
+        <strong>{{ r.promedio }}%</strong>
+        <span>Promedio de evaluaciones</span>
+      </div>
+      <div class="iIndicador">
+        <span class="iIconoInd iAzulInd"><app-ig-icono nombre="reloj" [tamano]="26" /></span>
+        <strong>{{ iTiempo() }}</strong>
+        <span>Tiempo de estudio</span>
+      </div>
+    </div>
+
+    <div class="iGraficos">
+      <article class="iTarjeta iTarjetaAnillo">
+        <h2>Estado de las lecciones</h2>
+        <svg viewBox="0 0 100 100" width="170" height="170" role="img" [attr.aria-label]="'Lecciones: ' + r.completadas + ' completadas de ' + iTotalLecciones()">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#eef0f2" stroke-width="12"/>
+          @for (s of iEstadoLecciones(); track s.texto) {
+            @if (s.cantidad > 0) {
+              <circle cx="50" cy="50" r="42" fill="none" stroke-width="12" [attr.stroke]="s.color"
+                      [attr.stroke-dasharray]="s.dash" [attr.stroke-dashoffset]="s.offset" transform="rotate(-90 50 50)"/>
+            }
+          }
+          <text x="50" y="48" text-anchor="middle" class="iAnilloNum">{{ r.pctLecciones }}%</text>
+          <text x="50" y="61" text-anchor="middle" class="iAnilloTxt">completado</text>
+        </svg>
+        <ul class="iLeyenda">
+          @for (s of iEstadoLecciones(); track s.texto) {
+            <li><span class="iPunto" [style.background]="s.color"></span> {{ s.texto }}: <strong>{{ s.cantidad }}</strong></li>
+          }
+        </ul>
+      </article>
+
+      <article class="iTarjeta">
+        <h2>Puntaje por evaluación</h2>
+        @if (iBarras().length) {
+          <svg [attr.viewBox]="'0 0 ' + iAncho + ' ' + iAlto" class="iSvg" role="img" aria-label="Gráfico de barras con el puntaje de cada evaluación">
+            @for (v of iEjeY; track v) {
+              <line [attr.x1]="iXIni" [attr.x2]="iXFin" [attr.y1]="iYEje(v)" [attr.y2]="iYEje(v)" stroke="#e5e7eb" stroke-width="1"/>
+              <text [attr.x]="iXIni - 6" [attr.y]="iYEje(v) + 4" text-anchor="end" class="iEje">{{ v }}</text>
+            }
+            <line [attr.x1]="iXIni" [attr.x2]="iXFin" [attr.y1]="iYNota()" [attr.y2]="iYNota()" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text [attr.x]="iXFin" [attr.y]="iYNota() - 5" text-anchor="end" class="iNotaMin">Mínimo {{ iNotaMinima }}%</text>
+            @for (b of iBarras(); track $index) {
+              <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.ancho" [attr.height]="b.alto" rx="4"
+                    [attr.fill]="b.aprobada ? 'var(--verde-principal)' : b.resuelta ? 'var(--naranja-marca)' : '#cbd5e1'">
+                <title>{{ b.titulo }}</title>
+              </rect>
+              <text [attr.x]="b.xTexto" [attr.y]="b.yValor" text-anchor="middle" class="iValor">{{ b.valor }}</text>
+              <text [attr.x]="b.xTexto" [attr.y]="iAlto - 14" text-anchor="middle" class="iEje">{{ b.etiqueta }}</text>
+            }
+          </svg>
+          <p class="iPie">L = número de lección. Verde: aprobada · Naranja: no aprobada · Gris: sin resolver (-).</p>
+        } @else {
+          <div class="iVacio"><app-ig-icono nombre="carpeta" [tamano]="28" /><strong>No hay evaluaciones en este nivel</strong></div>
+        }
+      </article>
+
+      <article class="iTarjeta iAncha">
+        <h2>{{ iEsAdmin() ? 'Evolución de los intentos' : 'Evolución de tus intentos' }}</h2>
+        @if (iIntentos().puntos.length) {
+          <svg [attr.viewBox]="'0 0 ' + iAnchoLinea + ' ' + iAlto" class="iSvg" role="img" aria-label="Gráfico de línea con el puntaje de cada intento">
+            @for (v of iEjeY; track v) {
+              <line [attr.x1]="iXIni" [attr.x2]="iXFinLinea" [attr.y1]="iYEje(v)" [attr.y2]="iYEje(v)" stroke="#e5e7eb" stroke-width="1"/>
+              <text [attr.x]="iXIni - 6" [attr.y]="iYEje(v) + 4" text-anchor="end" class="iEje">{{ v }}</text>
+            }
+            <line [attr.x1]="iXIni" [attr.x2]="iXFinLinea" [attr.y1]="iYNota()" [attr.y2]="iYNota()" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <polyline [attr.points]="iIntentos().linea" fill="none" stroke="var(--verde-principal)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            @for (p of iIntentos().puntos; track p.n) {
+              <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" fill="#fff" stroke-width="3" [attr.stroke]="p.aprobada ? 'var(--verde-principal)' : 'var(--naranja-marca)'">
+                <title>Intento {{ p.n }}: {{ p.puntaje }}% ({{ p.aprobada ? 'aprobado' : 'no aprobado' }})</title>
+              </circle>
+              <text [attr.x]="p.x" [attr.y]="iAlto - 14" text-anchor="middle" class="iEje">{{ p.n }}</text>
+            }
+          </svg>
+          <p class="iPie">Cada punto es un intento, en orden cronológico. Verde: aprobado · Naranja: no aprobado. La línea roja marca el mínimo para aprobar.</p>
+        } @else {
+          <div class="iVacio"><app-ig-icono nombre="carpeta" [tamano]="28" /><strong>Aún no hay intentos para graficar</strong><span>Resuelve una evaluación y tu evolución aparecerá aquí.</span></div>
+        }
+      </article>
+    </div>
+  </section>
+</div>

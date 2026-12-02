@@ -1,0 +1,128 @@
+<section class="iContenido iAdmin" aria-labelledby="tituloAdmin">
+  <header class="iCabecera">
+    <div>
+      <h1 id="tituloAdmin">Administración</h1>
+      <p>Crea lecciones y evaluaciones para que los estudiantes las vean en la plataforma.</p>
+    </div>
+  </header>
+
+  <div class="iPestanas" role="tablist">
+    @for (p of iSecciones; track p.id) {
+      <button type="button" role="tab" [attr.aria-selected]="iSeccion() === p.id" [class.iPestanaSel]="iSeccion() === p.id" (click)="iCambiar(p.id)">{{ p.texto }}</button>
+    }
+  </div>
+
+  @if (iMensaje(); as m) {
+    <div class="iAlerta iMensajeAdmin" [class.iInfoAlerta]="m.tipo === 'ok'" role="status">
+      <app-ig-icono [nombre]="m.tipo === 'ok' ? 'check' : 'alerta'" [tamano]="20" /> {{ m.texto }}
+    </div>
+  }
+
+  @if (iSeccion() === 'leccion') {
+    <div class="iTarjetaAdmin">
+      <div class="iFormGrid">
+        <div>
+          <label class="iEtiquetaCampo" for="lIdioma">Idioma</label>
+          <div class="iCampo">
+            <select id="lIdioma" [(ngModel)]="iLe.idiomaId" (ngModelChange)="iSugerirOrden()">
+              <option [ngValue]="null" disabled>Elige un idioma</option>
+              @for (i of iDatos.iIdiomas(); track i.id) { <option [ngValue]="i.id">{{ i.nombre }}</option> }
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="iEtiquetaCampo" for="lNivel">Nivel</label>
+          <div class="iCampo">
+            <select id="lNivel" [(ngModel)]="iLe.nivelId" (ngModelChange)="iSugerirOrden()">
+              <option [ngValue]="null" disabled>Elige un nivel</option>
+              @for (n of iDatos.iNiveles(); track n.id) { <option [ngValue]="n.id">{{ n.nombre }}</option> }
+            </select>
+          </div>
+        </div>
+        <div class="iCompleto">
+          <label class="iEtiquetaCampo" for="lTitulo">Título de la lección</label>
+          <div class="iCampo"><input id="lTitulo" type="text" maxlength="120" placeholder="Ej.: Saludos básicos" [(ngModel)]="iLe.titulo"></div>
+        </div>
+        <div class="iCompleto">
+          <label class="iEtiquetaCampo" for="lDescripcion">Descripción</label>
+          <textarea id="lDescripcion" class="iArea" rows="3" placeholder="¿Qué aprenderá el estudiante?" [(ngModel)]="iLe.descripcion"></textarea>
+        </div>
+        <div>
+          <label class="iEtiquetaCampo" for="lTipo">Tipo de contenido</label>
+          <div class="iCampo">
+            <select id="lTipo" [(ngModel)]="iLe.tipo">
+              @for (t of iTipos; track t.id) { <option [ngValue]="t.id">{{ t.texto }}</option> }
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="iEtiquetaCampo" for="lUrl">Enlace del contenido (YouTube u otro)</label>
+          <div class="iCampo"><input id="lUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." [(ngModel)]="iLe.url"></div>
+        </div>
+        <div>
+          <label class="iEtiquetaCampo" for="lDuracion">Duración (minutos)</label>
+          <div class="iCampo"><input id="lDuracion" type="number" min="1" [(ngModel)]="iLe.duracion"></div>
+        </div>
+        <div>
+          <label class="iEtiquetaCampo" for="lOrden">Orden dentro del nivel</label>
+          <div class="iCampo"><input id="lOrden" type="number" min="1" [(ngModel)]="iLe.orden"></div>
+        </div>
+      </div>
+      <div class="iAcciones">
+        <button type="button" class="iBtnPrimario" [disabled]="iEnviando()" (click)="iGuardarLeccion()">{{ iEnviando() ? 'Guardando...' : 'Crear lección' }}</button>
+      </div>
+    </div>
+  } @else {
+    <div class="iTarjetaAdmin">
+      <div class="iFormGrid">
+        <div class="iCompleto">
+          <label class="iEtiquetaCampo" for="eLeccion">Lección</label>
+          <div class="iCampo">
+            <select id="eLeccion" [(ngModel)]="iEv.leccionId">
+              <option [ngValue]="null" disabled>Elige una lección</option>
+              @for (l of iLeccionesOpc(); track l.id) { <option [ngValue]="l.id">{{ l.texto }}</option> }
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="iEtiquetaCampo" for="eTitulo">Título de la evaluación</label>
+          <div class="iCampo"><input id="eTitulo" type="text" maxlength="120" placeholder="Ej.: Evaluación: Saludos básicos" [(ngModel)]="iEv.titulo"></div>
+        </div>
+        <div>
+          <label class="iEtiquetaCampo" for="eDuracion">Duración (minutos)</label>
+          <div class="iCampo"><input id="eDuracion" type="number" min="1" [(ngModel)]="iEv.duracion"></div>
+        </div>
+      </div>
+
+      @for (p of iPreguntas; track p; let n = $index) {
+        <fieldset class="iPregunta">
+          <legend>Pregunta {{ n + 1 }}</legend>
+          <div class="iCampo">
+            <input type="text" placeholder="Escribe la pregunta" [attr.aria-label]="'Enunciado de la pregunta ' + (n + 1)" [(ngModel)]="p.enunciado">
+          </div>
+          <p class="iAyuda">Escribe las opciones y marca con el círculo la correcta.</p>
+          @for (o of p.opciones; track o; let k = $index) {
+            <div class="iOpcionFila">
+              <input type="radio" [name]="'correcta' + n" [checked]="p.correcta === k" (change)="p.correcta = k" [attr.aria-label]="'Marcar la opción ' + (k + 1) + ' como correcta'">
+              <div class="iCampo">
+                <input type="text" [placeholder]="'Opción ' + (k + 1)" [attr.aria-label]="'Opción ' + (k + 1) + ' de la pregunta ' + (n + 1)" [(ngModel)]="o.texto">
+              </div>
+              @if (p.opciones.length > 2) {
+                <button type="button" class="iMini" (click)="iQuitarOpcion(p, k)" aria-label="Quitar opción"><app-ig-icono nombre="cerrar" [tamano]="16" /></button>
+              }
+            </div>
+          }
+          <div class="iAccionesPregunta">
+            @if (p.opciones.length < 4) { <button type="button" class="iEnlaceBtn" (click)="iAgregarOpcion(p)">+ Agregar opción</button> }
+            @if (iPreguntas.length > 1) { <button type="button" class="iEnlaceBtn iPeligro" (click)="iQuitarPregunta(n)">Quitar pregunta</button> }
+          </div>
+        </fieldset>
+      }
+
+      <div class="iAcciones iAccionesEv">
+        <button type="button" class="iBtnBorde" (click)="iAgregarPregunta()">+ Agregar pregunta</button>
+        <button type="button" class="iBtnPrimario" [disabled]="iEnviando()" (click)="iGuardarEvaluacion()">{{ iEnviando() ? 'Guardando...' : 'Crear evaluación' }}</button>
+      </div>
+    </div>
+  }
+</section>
