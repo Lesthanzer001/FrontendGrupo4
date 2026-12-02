@@ -11,6 +11,11 @@
         <a routerLink="/grupo4/lecciones" routerLinkActive="iActivo" class="iEnlace">Lecciones</a>
         <a routerLink="/grupo4/evaluaciones" routerLinkActive="iActivo" class="iEnlace">Evaluaciones</a>
         <a routerLink="/grupo4/progreso" routerLinkActive="iActivo" class="iEnlace">Mi progreso</a>
+        <a routerLink="/grupo4/historial" routerLinkActive="iActivo" class="iEnlace">Historial</a>
+        <a routerLink="/grupo4/reportes" routerLinkActive="iActivo" class="iEnlace">Reportes</a>
+        @if (iAuth.iTipo() === 'administrador') {
+          <a routerLink="/grupo4/administracion" routerLinkActive="iActivo" class="iEnlace">Administración</a>
+        }
       </nav>
 
       <button type="button" class="iUsuario" [matMenuTriggerFor]="iMenu" aria-label="Menú de la cuenta">

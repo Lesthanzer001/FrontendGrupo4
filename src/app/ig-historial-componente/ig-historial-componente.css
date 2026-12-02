@@ -1,0 +1,26 @@
+.iResumenHist { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 24px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; }
+.iDatoHist { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 12px; text-align: center; border-left: 1px solid #eceef1; font-size: 14px; color: var(--gris-medio); }
+.iDatoHist:first-child { border-left: 0; }
+.iDatoHist strong { font-family: var(--fuente-titulos); font-size: 28px; color: var(--gris-oscuro); }
+
+.iPestanas { display: flex; gap: 8px; margin-bottom: 24px; }
+.iPestanas button { padding: 8px 20px; border: 0; border-radius: 8px; background: none; color: var(--gris-oscuro); font: 600 15px var(--fuente-texto); cursor: pointer; }
+.iPestanas button:hover { background: var(--gris-claro); }
+.iPestanas .iPestanaSel { background: var(--verde-oscuro); color: #fff; }
+
+.iTablaCaja { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; }
+.iTabla { width: 100%; border-collapse: collapse; font-size: 15px; }
+.iTabla th { padding: 14px 20px; background: var(--gris-claro); text-align: left; font-size: 13px; font-weight: 700; color: var(--gris-medio); text-transform: uppercase; letter-spacing: 0.03em; }
+.iTabla td { padding: 14px 20px; border-top: 1px solid #f0f1f3; vertical-align: middle; }
+.iTabla td strong { display: block; font-size: 16px; }
+.iTabla td small { color: var(--gris-medio); }
+.iPuntaje { padding: 4px 14px; border-radius: 8px; background: var(--gris-claro); font-weight: 700; font-size: 14px; }
+.iSoloLector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.iNotaInfo { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--verde-claro); color: var(--gris-oscuro); font-size: 14px; }
+
+@media (max-width: 760px) {
+  .iResumenHist { grid-template-columns: 1fr 1fr; }
+  .iDatoHist:nth-child(3) { border-left: 0; }
+  .iDatoHist:nth-child(n + 3) { border-top: 1px solid #eceef1; }
+}

@@ -6,6 +6,7 @@ import { IgDatosService } from '../ig-datos';
 import { IgVisorService } from '../ig-visor';
 import { IgLeccion } from '../ig-modelos';
 import { IgIconoComponente } from '../ig-icono-componente/ig-icono-componente';
+import { IgAdminResumenComponente } from '../ig-admin-resumen-componente/ig-admin-resumen-componente';
 
 interface IgNivelChip { id: number; nombre: string; }
 interface IgTarjeta { id: number; nombre: string; descripcion: string; tema: 'quechua' | 'aymara'; niveles: IgNivelChip[]; }
@@ -19,7 +20,7 @@ const IG_DEMO: IgTarjeta[] = [
 
 @Component({
   selector: 'app-ig-inicio-componente',
-  imports: [MatButtonModule, IgIconoComponente],
+  imports: [MatButtonModule, IgIconoComponente, IgAdminResumenComponente],
   templateUrl: './ig-inicio-componente.html',
   styleUrl: './ig-inicio-componente.css'
 })

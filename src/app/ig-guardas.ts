@@ -13,3 +13,6 @@ export const igCuentaGuard: CanActivateFn = () =>
 // Login y registro: si ya hay cuenta, ir al inicio
 export const igPublicoGuard: CanActivateFn = () =>
   inject(IgAuthService).iTieneCuenta() ? inject(Router).createUrlTree(['/grupo4/inicio']) : true;
+
+export const igAdminGuard: CanActivateFn = () =>
+  inject(IgAuthService).iTipo() === 'administrador' ? true : inject(Router).createUrlTree(['/grupo4/inicio']);

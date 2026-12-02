@@ -1,0 +1,37 @@
+.iAdmin { display: block; }
+
+.iPestanas { display: flex; gap: 8px; margin-bottom: 24px; }
+.iPestanas button { padding: 8px 20px; border: 0; border-radius: 8px; background: none; color: var(--gris-oscuro); font: 600 15px var(--fuente-texto); cursor: pointer; }
+.iPestanas button:hover { background: var(--gris-claro); }
+.iPestanas .iPestanaSel { background: var(--verde-oscuro); color: #fff; }
+
+.iMensajeAdmin { margin: 0 0 20px; }
+
+.iTarjetaAdmin { padding: 8px 28px 28px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; }
+.iFormGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.iCompleto { grid-column: 1 / -1; }
+
+.iCampo select { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--gris-oscuro); }
+.iArea { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--gris-borde); border-radius: 8px; background: #fff; font: inherit; font-size: 16px; color: var(--gris-oscuro); resize: vertical; }
+.iArea:focus { outline: 0; border-color: var(--verde-principal); box-shadow: 0 0 0 3px rgba(46, 112, 50, 0.15); }
+
+.iAcciones { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.iAccionesEv { justify-content: space-between; flex-wrap: wrap; }
+
+.iPregunta { margin: 24px 0 0; padding: 16px 20px 18px; border: 1px solid #e5e7eb; border-radius: 12px; background: var(--gris-claro); }
+.iPregunta legend { padding: 0 8px; font: 700 16px var(--fuente-titulos); color: var(--verde-oscuro); }
+.iPregunta .iCampo { background: #fff; }
+.iAyuda { margin: 10px 0 6px; font-size: 13px; color: var(--gris-medio); }
+.iOpcionFila { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.iOpcionFila .iCampo { flex: 1; height: 42px; }
+.iOpcionFila input[type='radio'] { width: 20px; height: 20px; accent-color: var(--verde-principal); cursor: pointer; }
+.iMini { display: inline-flex; padding: 6px; border: 0; border-radius: 6px; background: none; color: var(--gris-medio); cursor: pointer; }
+.iMini:hover { background: #fde8e8; color: var(--rojo); }
+.iAccionesPregunta { display: flex; gap: 18px; margin-top: 12px; }
+.iEnlaceBtn { padding: 0; border: 0; background: none; color: var(--verde-oscuro); font: 700 14px var(--fuente-texto); cursor: pointer; }
+.iEnlaceBtn:hover { text-decoration: underline; }
+.iPeligro { color: var(--rojo); }
+
+@media (max-width: 760px) {
+  .iFormGrid { grid-template-columns: 1fr; }
+}
